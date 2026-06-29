@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Night - Interactive Text Analysis</title>
+    <style>
+        body {
+            font-family: Georgia, serif;
+            max-width: 900px;
+            margin: 50px auto;
+            padding: 20px;
+            background-color: #f5e6d3;
+        }
+        
+        h1 {
+            text-align: center;
+            color: #5c3317;
+            margin-bottom: 30px;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+        
+        .button-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            padding: 12px 24px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            border: 2px solid #5c3317;
+            border-radius: 5px;
+            background-color: #d4a017;
+            color: #5c3317;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            transition: background-color 0.3s;
+        }
+        
+        button:hover {
+            background-color: #cc5500;
+            color: #f5e6d3;
+        }
+        
+        .paragraph {
+            padding: 15px;
+            margin: 15px 0;
+            line-height: 1.6;
+            border-radius: 5px;
+            transition: all 0.3s;
+            border: 1px solid #8b6f47;
+        }
+        
+        .sentence {
+            padding: 2px 4px;
+            border-radius: 3px;
+            display: inline;
+        }
+        
+        .highlight-block {
+            display: block;
+            margin: 10px 0;
+            padding: 10px 12px;
+            border-left: 4px solid #5c3317;
+            background-color: rgba(245, 230, 211, 0.4);
+        }
+        
+        .analysis {
+            display: block;
+            margin-top: 8px;
+            padding: 8px 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            font-style: italic;
+            color: #5c3317;
+            background-color: #f5e6d3;
+            border: 1px dashed #8b6f47;
+            border-radius: 3px;
+        }
+        
+        .analysis::before {
+            content: "📖 Analysis: ";
+            font-weight: bold;
+            font-style: normal;
+        }
+    </style>
+</head>
+<body>
+    <h1>Night by Elie Wiesel</h1>
+    
+    <div class="button-container">
+        <button onclick="changeFontColors()">Change Text Colors</button>
+        <button onclick="changeBackgroundColors()">Change Background Colors</button>
+        <button onclick="highlightSentences()">Highlight</button>
+        <button onclick="showAnalysis()">Show Analysis</button>
+    </div>
+    
+    <div id="content">
+        <div class="paragraph">By the time I was twelve, my world revolved around my family. My father was a cultured man, rather unsentimental. He seldom displayed his feelings, not even with his family, being more preoccupied with the welfare of others than with that of his own.</div>
+        
+        <div class="paragraph">Our family occupied a small house in Sighet. But there was a great deal of activity in our house, for my father's shop was there as well. My mother took care of the large store. From morning to night, she was on her feet, bargaining with the peasants and running the household.</div>
+        
+        <div class="paragraph">My father was more concerned with others than with his own family. His place was in the community, in the council of the Jewish congregation. He was a respected leader, and people came to him for advice in all matters, even those involving the community as a whole.</div>
+        
+        <div class="paragraph">I was deeply religious. During the day, I studied the Talmud, and at night, I ran to the synagogue to mourn the destruction of the Temple. And one day I asked my father to find me a master who could guide me in my studies of the Kabbalah.</div>
+        
+        <div class="paragraph">"You are too young for that. Maimonides tells us that one must be thirty before venturing into the world of mysticism, a world fraught with peril. You must first study the basic subjects, those within the reach of every mind."</div>
+        
+        <div class="paragraph">From that day on, I often went to see Moishe the Beadle. I questioned him ceaselessly. In his eyes, I could see a great sadness, but he never lost patience with me. He was as patient with me as with the other children who came to him.</div>
+        
+        <div class="paragraph">One day, I asked Moishe why he prayed. "Why do I pray? Strange question. Why do I live? Why do I breathe?" he answered. I asked him why he wept when he prayed. "I don't know," he told me, as if troubled by the question himself.</div>
+        
+        <div class="paragraph">In the spring of 1944, everything changed. The German army approached the borders of Hungary. We did not know what to think. Some said the Germans would not come so far. Others said they would not harm us, for we were only old people, women, and children.</div>
+        
+        <div class="paragraph">The days passed quickly, like clouds in the wind. The ghettos were decreed. I was not afraid. I thought that we would stay there until the end of the war, until the front would pass. I was already thinking about how we could again live a normal life.</div>
+        
+        <div class="paragraph">Never shall I forget that night, the first night in camp, that turned my life into one long night seven times sealed. Never shall I forget that smoke. Never shall I forget the small faces of the children whose bodies I saw transformed into smoke under a silent sky.</div>
+    </div>
+
+    <script>
+        // Retro color palette (70s/80s vintage tones)
+        const retroPalette = [
+            '#D4A017', '#CC5500', '#8B4513', '#6B8E23', '#556B2F',
+            '#2F4F4F', '#008080', '#800020', '#A0522D', '#E2725B',
+            '#CD853F', '#B8860B', '#8B0000', '#4682B4', '#6A5ACD',
+            '#704214', '#C19A6B', '#967969'
+        ];
+        
+        // Multiple analyses per sentence - each click picks a DIFFERENT one
+        const analysisMap = {
+            "By the time I was twelve, my world revolved around my family.": [
+                "Eliezer defines himself through family bonds. This attachment becomes both his anchor and his torment throughout the Holocaust, as he struggles to care for his father.",
+                "The word 'revolved' reveals a child-centered universe — one that will soon be shattered. Family is Eliezer's entire cosmos before the camps dismantle it.",
+                "This opening establishes the baseline of Eliezer's identity. The tragedy of Night is measured against what he once had: a world ordered by love and belonging.",
+                "Twelve is the age of religious maturity for Jewish girls (bat mitzvah) and approaching it for boys. Eliezer stands on the threshold of adulthood — an adulthood that will be violently stolen from him.",
+                "The cosmic metaphor of a 'world' that 'revolved' foreshadows its later collapse. When the solar system of family is destroyed, Eliezer becomes a planet without a sun — adrift in moral darkness.",
+                "The past tense 'was' carries the weight of memory. The adult narrator already knows this world is gone, and the sentence trembles with the grief of retrospection."
+            ],
+            "My father was a cultured man, rather unsentimental.": [
+                "Eliezer observes his father with a mix of admiration and distance. His father's emotional reserve foreshadows the complicated bond they will share under inhuman conditions.",
+                "The word 'unsentimental' is a quiet warning. In the camps, sentimentality becomes dangerous — and the father's nature may paradoxically help him survive.",
+                "Eliezer's clinical description of his father reveals the narrator's mature perspective looking back — the child admires, the adult analyzes.",
+                "'Cultured' evokes civilization itself — the very thing the camps will strip away. The father embodies the European Jewish world that will be annihilated.",
+                "The word 'rather' softens the judgment — Eliezer loves his father despite (or because of) this emotional distance. It is a child's nuanced portrait of a complex man.",
+                "Unsentimental here is almost a survival trait before survival is needed. The father's stoicism will be both a shield and a wall between him and his son in the camps."
+            ],
+            "He seldom displayed his feelings, not even with his family, being more preoccupied with the welfare of others than with that of his own.": [
+                "This reveals the father's character - a man of the community first. Eliezer will later struggle with resentment and love as his father becomes dependent on him.",
+                "A bitter irony: the man who cared for others will become a burden in the camps. Eliezer's childhood admiration will curdle into shame and guilt.",
+                "The father's selflessness is presented as virtue here, but Wiesel plants the seed of its dark flip side — a theme that haunts the entire memoir.",
+                "The hierarchy of concern — others before family — will be inverted in the camps, where survival demands the opposite. The father's virtue becomes a liability.",
+                "This sentence contains the moral dilemma at the heart of Night: can one remain humane when humanity itself is under assault? The father tries; the cost is devastating.",
+                "The phrase 'not even with his family' is quietly heartbreaking. It suggests a man who has sealed off his inner life — a seal that will be broken only by suffering."
+            ],
+            "I was deeply religious.": [
+                "This reveals Eliezer's original identity: a devout boy whose entire world is structured around faith. This deep religiosity makes his later spiritual crisis all the more devastating.",
+                "Three words that establish the starting point of Eliezer's arc. The entire memoir is the story of how this 'deeply religious' boy loses his God.",
+                "The past tense is crucial — 'was.' The narrator already knows this identity is gone. The sentence carries the weight of everything that will be lost.",
+                "'Deeply' is the operative word. Surface faith might bend; deep faith must break. The intensity of Eliezer's belief guarantees the intensity of his crisis.",
+                "In the economy of the memoir, this sentence is the thesis statement. Everything that follows — the crematoria, the silence of God — is commentary on these three words.",
+                "Religion here is not ritual but identity. To lose faith will be to lose the self — and this is precisely what Eliezer fears will happen in the camps."
+            ],
+            "During the day, I studied the Talmud, and at night, I ran to the synagogue to mourn the destruction of the Temple.": [
+                "Young Eliezer mourns an ancient destruction, unaware that he will soon witness a modern one - the destruction of his own world and people.",
+                "The parallelism of 'day' and 'night' foreshadows the literal 'night' of the title — the darkness that will consume his life. His religious devotion is already framed by night.",
+                "Mourning the Temple is a rehearsal for the greater mourning to come. Eliezer's piety is sincere, but it is also naive — he does not yet know what real destruction looks like.",
+                "The word 'ran' captures a child's eagerness — a physical expression of spiritual hunger. Soon, Eliezer will run for a different reason: to survive.",
+                "Talmud by day, mourning by night — this is the rhythm of a traditional Jewish life, a rhythm the Holocaust will violently interrupt. The sentence preserves a world on the brink of annihilation.",
+                "The Temple's destruction (70 CE) was the foundational trauma of Jewish history. Eliezer inherits this grief — not knowing he will add to it with his own testimony."
+            ],
+            "And one day I asked my father to find me a master who could guide me in my studies of the Kabbalah.": [
+                "Eliezer's desire to study Kabbalah shows his spiritual hunger and search for deeper meaning - a trait that will be brutally tested in the camps.",
+                "Kabbalah — Jewish mysticism — deals with the hidden face of God. Eliezer is already reaching toward mystery, preparing (unwittingly) for the ultimate mystery of evil.",
+                "The request to his father shows dependence and trust. This bond between father and son, forged in spiritual seeking, will be tested beyond endurance.",
+                "Kabbalah seeks to explain why evil exists in a world created by a good God. Eliezer's interest is prophetic — he will soon live inside that very question.",
+                "The word 'master' implies submission to authority and tradition. In the camps, all human authority will collapse, and Eliezer will face the ultimate test of whether any master — divine or human — can guide him.",
+                "This request is the first step on a path that leads from the study house to the crematorium. Eliezer does not know that his quest for God will end in God's apparent absence."
+            ],
+            "You must first study the basic subjects, those within the reach of every mind.": [
+                "Eliezer turns to his father as spiritual guide. This dependence establishes a bond that will be severely tested in the camps.",
+                "The father's rationalism contrasts with Eliezer's mysticism. This tension — reason versus faith — runs through the entire memoir and culminates in Eliezer's crisis.",
+                "The phrase 'within the reach of every mind' is ironic: soon, Eliezer will face things no mind can reach, no reason can explain.",
+                "The father speaks as a rational man of the Enlightenment — the very tradition that will fail to protect European Jewry. His confidence in 'basic subjects' is touching in its naïveté.",
+                "Maimonides' age restriction (thirty) is a gatekeeper's wisdom. But the camps will not respect gates — they will force a child into mysteries no adult should face.",
+                "The word 'peril' is prophetic. The father warns of mystical danger, not knowing that real peril — industrial murder — is already approaching the borders of Hungary."
+            ],
+            "From that day on, I often went to see Moishe the Beadle.": [
+                "Eliezer's devotion to learning shows his discipline and passion. Moishe becomes his first teacher in the mysteries of faith and suffering.",
+                "Moishe the Beadle — a humble, marginalized figure — becomes Eliezer's gateway to truth. The memoir consistently privileges the voice of the outcast over the powerful.",
+                "This quiet routine of visiting Moishe is the last normal act of Eliezer's childhood. Every step toward the Beadle is a step away from the world he knows.",
+                "The Beadle — a synagogue caretaker — occupies the lowest rung of religious hierarchy. Yet it is he, not the rabbis, who will speak truth. Wiesel inverts the expected order of wisdom.",
+                "'From that day on' marks the beginning of a journey — innocent in its origin, catastrophic in its destination. The phrase echoes biblical cadences, sanctifying a child's errand.",
+                "Moishe is poor, foreign, and humble — the very qualities the Nazis will target. In choosing him as teacher, Eliezer aligns himself with the victims before he becomes one."
+            ],
+            "I questioned him ceaselessly.": [
+                "Eliezer's relentless curiosity defines him as a seeker of truth. This intellectual and spiritual hunger will drive his struggle to make sense of the horrors he witnesses.",
+                "The word 'ceaselessly' reveals a mind that will not rest — a quality that makes him both a devoted student and, later, an unflinching witness.",
+                "Questioning is Eliezer's fundamental act. It is what makes him a mystic, a survivor, and finally, a writer. To question is to remain human.",
+                "In Jewish tradition, questioning is sacred — the Passover Seder begins with four questions. Eliezer's ceaseless questioning is an inheritance he will carry into the abyss.",
+                "The adverb 'ceaselessly' foreshadows the ceaselessness of the trauma to come. Just as the questions will not stop, neither will the memories — 'never shall I forget.'",
+                "A child's curiosity here becomes a writer's vocation. The boy who questions the Beadle becomes the man who questions God — and demands answers from history."
+            ],
+            "In his eyes, I could see a great sadness, but he never lost patience with me.": [
+                "Eliezer is perceptive beyond his years - he reads sorrow in Moishe's eyes. This sensitivity will become both a burden and a gift as he documents the suffering around him.",
+                "Moishe's sadness is prophetic — he already knows what is coming. Eliezer sees the sorrow but cannot yet read its meaning. The reader, knowing history, sees both.",
+                "Patience in the face of sadness is Moishe's quiet holiness. It is a model of endurance that Eliezer will need — and struggle to emulate — in the camps.",
+                "The eyes are the window Moishe cannot close. His words may teach, but his eyes testify — and Eliezer, even as a boy, knows how to read that testimony.",
+                "Sadness here is not personal but historical — the accumulated grief of a people. Moishe carries it in his eyes; Eliezer will carry it in his memoir.",
+                "The conjunction 'but' is crucial: sadness and patience coexist. This is the moral equation Eliezer will struggle to solve — how to grieve without surrendering to despair."
+            ],
+            "One day, I asked Moishe why he prayed.": [
+                "Moishe's existential questions plant seeds in young Eliezer's mind. These questions of faith and purpose will echo throughout the narrative as Eliezer himself confronts them.",
+                "The question 'why pray?' is the central question of Night. Eliezer asks it innocently here; he will ask it again in the camps, with his faith in ruins.",
+                "Eliezer's inquiry shows a mind already turning toward the existential. Prayer, for Moishe, is not petition but communion — a distinction Eliezer will only grasp through suffering.",
+                "The child's question is deceptively simple. It contains within it the entire theological crisis of the Holocaust — a crisis Moishe senses and Eliezer will live.",
+                "To ask 'why pray?' is already to stand at the edge of faith. Eliezer does not know it yet, but he is rehearsing the question that will define his life in the camps.",
+                "Moishe, the beadle, becomes the occasion for the deepest questions. Wiesel suggests that wisdom comes not from the learned but from the humble — a theme that runs through Jewish mystical tradition."
+            ],
+            "Why do I pray? Strange question. Why do I live? Why do I breathe?": [
+                "Moishe's existential questions plant seeds in young Eliezer's mind. These questions of faith and purpose will echo throughout the narrative as Eliezer himself confronts them.",
+                "The equation of prayer with breathing is profound: prayer is not something Moishe does, it is something he is. When Eliezer loses the ability to 'pray,' he loses a part of his life.",
+                "Three questions, each deeper than the last. Wiesel compresses an entire theology into a single breath — and foreshadows the silence that will follow.",
+                "The progression — pray, live, breathe — moves from the spiritual to the biological. Moishe suggests that prayer is as essential as respiration. In the camps, both will be threatened.",
+                "Moishe calls his own question 'strange' — a self-awareness that marks him as a mystic. The mystic knows that the deepest questions are also the strangest, because they undo ordinary language.",
+                "Breathing is involuntary; so, for Moishe, is prayer. This is the theology of Hasidism: devotion is not effort but essence. Eliezer will struggle to remember this when the crematoria smoke the air itself."
+            ],
+            "I asked him why he wept when he prayed.": [
+                "Moishe's tears and inability to explain them reveal a mystic's connection to suffering - a connection Eliezer will later understand all too painfully.",
+                "Tears in prayer signal a mysticism beyond words. Eliezer is being initiated into a tradition where suffering and the divine are inseparable.",
+                "The child asks about tears; the man will shed them. This moment is a quiet prophecy of the weeping that will define Eliezer's life in the camps.",
+                "Weeping in prayer is a Hasidic tradition — the tears of the heart that ascend where words cannot. Moishe practices a mysticism Eliezer will need, and lose, in the camps.",
+                "The question is innocent but its answer will be devastating. Eliezer will learn why one weeps in prayer only when prayer itself becomes impossible.",
+                "Tears are the body's testimony when language fails. Moishe weeps because he has seen — or sensed — what is coming. Eliezer will weep when he sees it too."
+            ],
+            "I don't know, he told me, as if troubled by the question himself.": [
+                "Moishe's tears and inability to explain them reveal a mystic's connection to suffering - a connection Eliezer will later understand all too painfully.",
+                "The honest answer 'I don't know' is more profound than any theology. Moishe models a faith that embraces mystery — a faith Eliezer will struggle to maintain.",
+                "Trouble in the face of a question is the beginning of wisdom. Moishe's discomfort is prophetic — he senses horrors that will soon make all questions seem trivial.",
+                "The admission of not-knowing is itself a kind of prayer. Moishe teaches Eliezer that faith can coexist with uncertainty — a lesson the camps will test to its breaking point.",
+                "'As if troubled' — the narrator's adult precision captures a moment the child could only feel. The trouble Moishe carries is the trouble of a prophet who cannot speak his prophecy.",
+                "Honesty before a child is a form of respect. Moishe does not offer pious formulas; he offers his own confusion. This is the seed of Wiesel's own witness: truth over consolation."
+            ],
+            "In the spring of 1944, everything changed.": [
+                "A pivotal turning point. Eliezer marks the exact moment his childhood ended. The simplicity of the phrase contrasts with the enormity of what follows.",
+                "Spring — the season of renewal — becomes the season of destruction. Wiesel's irony is devastating: life blooms even as death approaches.",
+                "Five words. 'Everything changed.' The understatement of the memoir. No elaboration is needed — the reader knows what 'everything' means.",
+                "The year 1944 is historically precise — the memoir anchors itself in documentary reality. This is not myth but testimony, and the date is a witness stand.",
+                "'Everything' is totalizing — family, faith, home, identity, future. All of it, in one season, undone. The sentence is a tombstone for a world.",
+                "Spring 1944: the Hungarian Jews were among the last to be deported. The timing is cruel — the war was nearly over, but not for them. History's nearness makes the tragedy sharper."
+            ],
+            "The German army approached the borders of Hungary.": [
+                "Historical reality intrudes on Eliezer's sheltered world. The approaching war represents the end of his childhood universe.",
+                "The sentence is clinical, almost journalistic — a stark contrast to the mystical tone that preceded it. History has arrived, and it will not be reasoned with.",
+                "The word 'approached' carries dread. The enemy is not yet present, but his shadow already falls across Sighet. Eliezer's world is already ending.",
+                "Hungary had been a relative refuge for Jews until 1944. The approach of the German army marks the closing of the last safe door in Central Europe.",
+                "The sentence is grammatically simple, morally complex. 'German army' is neutral terminology for a force that will commit genocide. Wiesel's restraint is itself a form of testimony.",
+                "Borders — geographical, moral, historical — are about to be crossed. The word 'borders' echoes throughout the memoir: the border between life and death, human and inhuman, before and after."
+            ],
+            "The ghettos were decreed.": [
+                "The ghettos mark the beginning of Eliezer's physical confinement, but he does not yet grasp their meaning. His limited understanding reflects the community's collective blindness.",
+                "The passive voice — 'were decreed' — conveys powerlessness. Things are done to the Jews; they are not actors in their own fate.",
+                "A single sentence marks the end of freedom. Wiesel's compression mirrors the speed with which a civilization was dismantled.",
+                "The word 'decreed' carries biblical resonance — but here the decree comes not from God but from the Nazis. Sacred language is profaned by its new authors.",
+                "Ghettos were medieval in origin; their 20th-century revival signals a regression of civilization. Eliezer's family is being forced backward through history.",
+                "Six words. The bureaucratic coldness of 'were decreed' contrasts with the human catastrophe it names. This is the language of the perpetrator — and Wiesel quotes it to expose it."
+            ],
+            "I was not afraid.": [
+                "A haunting moment of dramatic irony. Eliezer's naivety underscores the community's collective denial - a denial that will cost them everything.",
+                "The shortness of the sentence is chilling. The narrator, who knows what comes, lets the words stand unadorned — a monument to innocence.",
+                "Not afraid — yet. The qualification is unspoken but deafening. The reader hears the scream that the boy cannot yet utter.",
+                "Three words, four letters each. The simplicity is a trap — for Eliezer, for his community, for the reader who wants to warn them. Fear would have been wisdom.",
+                "The absence of fear is itself a kind of tragedy. It is the tragedy of a boy who cannot yet imagine the world he is about to enter.",
+                "Wiesel's restraint here is masterful. He does not editorialize; he lets the boy's innocence speak, and lets the reader feel the horror of what that innocence will cost."
+            ],
+            "I thought that we would stay there until the end of the war, until the front would pass.": [
+                "Eliezer clings to hope and normalcy. This reveals his youthful optimism, making his later disillusionment all the more tragic.",
+                "The word 'thought' is a gentle knife. The narrator marks his own error with quiet precision, letting the reader feel the weight of what he did not know.",
+                "Eliezer's reasoning is logical — and utterly wrong. This is the tragedy of the Holocaust: rationality offered no protection against irrational evil.",
+                "The repetition of 'until' creates a rhythm of expectation — a rhythm that will be shattered. Eliezer builds a future on a foundation that is already crumbling.",
+                "'The front would pass' — the language of weather, of something temporary. Eliezer imagines the war as a storm, not an apocalypse. The metaphor is heartbreaking in its optimism.",
+                "To 'think' in the face of genocide is already a form of resistance. Eliezer's mind, though wrong, is still working — and working minds will be among the first targets of the camps."
+            ],
+            "I was already thinking about how we could again live a normal life.": [
+                "Eliezer clings to hope and normalcy. This reveals his youthful optimism, making his later disillusionment all the more tragic.",
+                "The word 'normal' is devastating in retrospect. Eliezer does not yet know that 'normal' is a country he has been exiled from forever.",
+                "To think of the future is to be human. This small, hopeful act of imagination is what the camps will systematically destroy.",
+                "'Already' is the cruelest word in the sentence. It marks the speed with which Eliezer has been forced into premature adulthood — planning a future in the midst of catastrophe.",
+                "The phrase 'again live' presupposes that life has already been interrupted. Eliezer senses, even in his optimism, that something has been lost — though he cannot yet name it.",
+                "Normalcy — the mundane, the everyday — becomes in retrospect the most precious thing. Wiesel writes from a world where 'normal' is a memory, and the memoir itself is an act of mourning for it."
+            ],
+            "Never shall I forget that night, the first night in camp, that turned my life into one long night seven times sealed.": [
+                "Eliezer's voice shifts to a prophetic, testimonial tone. The repetition of 'never' marks the moment his innocence is irrevocably shattered - the birth of the witness who will carry this memory forever.",
+                "The title of the memoir is born here. 'Night' is no longer a time of day but a state of being — spiritual, moral, existential.",
+                "The biblical echo of 'seven times sealed' elevates personal trauma to sacred testimony. Eliezer's suffering becomes scripture — a warning etched in memory.",
+                "The anaphora of 'never' is liturgical — a negative psalm. Where the psalmist praises God seven times, Eliezer swears seven times to remember. The form is inverted; the devotion remains.",
+                "'One long night' — the metaphor collapses time itself. The camp is not a place but a duration, an endless darkness that will outlive the liberation.",
+                "This sentence is the memoir's thesis. Everything that follows — every scene, every face, every silence — is an elaboration of this single, unforgettable night."
+            ],
+            "Never shall I forget that smoke.": [
+                "The image of smoke captures Eliezer's confrontation with absolute evil. His young eyes witness what no child should see, permanently scarring his understanding of humanity.",
+                "Smoke — the visible sign of the invisible dead. In four words, Wiesel condenses the entire machinery of the Holocaust.",
+                "The repetition of 'never shall I forget' becomes a litany, a prayer inverted. Where prayer once ascended, now only smoke rises.",
+                "Smoke is ephemeral — it rises and disperses. Yet Eliezer commands it to remain in memory. The memoir itself is an act of catching smoke, of giving permanence to what was meant to vanish.",
+                "The smoke is both literal (the crematoria) and symbolic (the disappearance of a people). In four words, Wiesel names the unspeakable without describing it.",
+                "To remember smoke is to remember absence. The bodies are gone; only the smoke remains — and now, only the words. The memoir is the third form of what was destroyed."
+            ],
+            "Never shall I forget the small faces of the children whose bodies I saw transformed into smoke under a silent sky.": [
+                "The image of children turned to smoke captures Eliezer's confrontation with absolute evil. His young eyes witness what no child should see, permanently scarring his understanding of humanity.",
+                "The 'silent sky' is the true subject of the sentence. God's silence is the theological wound at the heart of Night — a silence louder than any scream.",
+                "Children into smoke — the transformation is alchemical, but of hell. Eliezer has witnessed the inversion of creation: life unmade, returned to ash.",
+                "The word 'small' is devastating in its tenderness. Eliezer does not say 'the children' but 'the small faces' — the diminutive carries the weight of everything that was small and is now gone.",
+                "'Silent sky' — the heavens, once the dwelling of God, are now empty. The theological crisis of Night is compressed into two words. God has not spoken; God has not wept; God has not intervened.",
+                "The sentence moves from the particular ('small faces') to the cosmic ('silent sky'). In one breath, Wiesel spans the intimate and the infinite — and finds both destroyed."
+            ]
+        };
+        
+        // Track which analysis index is currently shown for each sentence
+        const currentAnalysisIndex = {};
+        
+        // Set of sentences that have been analyzed - persists across highlight clicks
+        const analyzedSentences = new Set();
+        
+        function getRandomColor() {
+            return retroPalette[Math.floor(Math.random() * retroPalette.length)];
+        }
+        
+        function getContrastingColor(bgColor) {
+            const r = parseInt(bgColor.substr(1, 2), 16);
+            const g = parseInt(bgColor.substr(3, 2), 16);
+            const b = parseInt(bgColor.substr(5, 2), 16);
+            const brightness = (r * 299 + g * 587 + b * 114) / 1000;
+            return brightness > 128 ? '#3b2410' : '#f5e6d3';
+        }
+        
+        function changeFontColors() {
+            const paragraphs = document.querySelectorAll('.paragraph');
+            paragraphs.forEach(p => {
+                const bgColor = p.style.backgroundColor || getComputedStyle(p).backgroundColor;
+                let textColor;
+                do {
+                    textColor = getRandomColor();
+                } while (textColor === bgColor);
+                
+                if (bgColor && bgColor !== 'rgba(0, 0, 0, 0)') {
+                    const rgb = bgColor.match(/\d+/g);
+                    if (rgb) {
+                        const hex = '#' + rgb.slice(0, 3).map(x => {
+                            const hex = parseInt(x).toString(16);
+                            return hex.length === 1 ? '0' + hex : hex;
+                        }).join('');
+                        textColor = getContrastingColor(hex);
+                    }
+                }
+                
+                p.style.color = textColor;
+            });
+        }
+        
+        function changeBackgroundColors() {
+            const paragraphs = document.querySelectorAll('.paragraph');
+            paragraphs.forEach(p => {
+                let bgColor;
+                do {
+                    bgColor = getRandomColor();
+                } while (bgColor === p.style.color);
+                
+                p.style.backgroundColor = bgColor;
+                p.style.color = getContrastingColor(bgColor);
+            });
+        }
+        
+        function isSignificantSentence(sentence) {
+            const significantKeywords = [
+                'i was', 'i asked', 'i studied', 'i ran', 'i questioned', 'i could see',
+                'never shall i forget', 'my life', 'my world', 'my father', 'i prayed',
+                'i wept', 'i live', 'i breathe', 'i don\'t know', 'i was not afraid',
+                'i thought', 'i saw', 'everything changed', 'deeply religious',
+                'first night', 'camp', 'smoke', 'destruction', 'mourn', 'kabbalah',
+                'sadness', 'troubled', 'fear', 'faith', 'god'
+            ];
+            
+            const lowerSentence = sentence.toLowerCase();
+            return significantKeywords.some(keyword => lowerSentence.includes(keyword));
+        }
+        
+        // Get a DIFFERENT analysis than the one currently shown
+        function getNextAnalysis(sentenceText) {
+            const options = analysisMap[sentenceText];
+            if (!options || options.length === 0) {
+                return "This moment reveals a layer of Eliezer's inner world - his thoughts, feelings, or perceptions - helping us trace the transformation from devout boy to traumatized witness.";
+            }
+            if (options.length === 1) return options[0];
+            
+            const currentIndex = currentAnalysisIndex[sentenceText];
+            let nextIndex;
+            // Pick a random index that is DIFFERENT from the current one
+            do {
+                nextIndex = Math.floor(Math.random() * options.length);
+            } while (nextIndex === currentIndex);
+            
+            currentAnalysisIndex[sentenceText] = nextIndex;
+            return options[nextIndex];
+        }
+        
+        // HIGHLIGHT BUTTON: highlights sentences AND preserves any existing analysis boxes forever
+        function highlightSentences() {
+            const paragraphs = document.querySelectorAll('.paragraph');
+            const highlightColor = getRandomColor();
+            const textColor = getContrastingColor(highlightColor);
+            
+            paragraphs.forEach(p => {
+                // Use stored original text if available, otherwise use current textContent
+                const originalText = p.getAttribute('data-original') || p.textContent;
+                
+                // Save original text on first highlight so it's never lost
+                if (!p.getAttribute('data-original')) {
+                    p.setAttribute('data-original', originalText);
+                }
+                
+                const sentences = originalText.match(/[^.!?]+[.!?]+/g) || [originalText];
+                
+                p.innerHTML = '';
+                sentences.forEach(sentence => {
+                    const trimmed = sentence.trim();
+                    const isSignificant = isSignificantSentence(trimmed);
+                    const hasAnalysis = analyzedSentences.has(trimmed);
+                    
+                    if (isSignificant) {
+                        // Create a block containing the highlighted sentence
+                        const block = document.createElement('div');
+                        block.className = 'highlight-block';
+                        
+                        const sentenceSpan = document.createElement('span');
+                        sentenceSpan.className = 'sentence highlighted';
+                        sentenceSpan.textContent = trimmed;
+                        sentenceSpan.style.backgroundColor = highlightColor;
+                        sentenceSpan.style.color = textColor;
+                        sentenceSpan.style.padding = '4px 8px';
+                        sentenceSpan.style.borderRadius = '3px';
+                        sentenceSpan.style.display = 'inline-block';
+                        sentenceSpan.style.fontWeight = 'bold';
+                        
+                        block.appendChild(sentenceSpan);
+                        
+                        // If this sentence was previously analyzed, re-attach its dashed-line analysis box
+                        // with the CURRENTLY selected analysis (preserves the last one shown)
+                        if (hasAnalysis) {
+                            const options = analysisMap[trimmed];
+                            const idx = currentAnalysisIndex[trimmed];
+                            const analysisText = (options && idx !== undefined) ? options[idx] : 
+                                "This moment reveals a layer of Eliezer's inner world - his thoughts, feelings, or perceptions - helping us trace the transformation from devout boy to traumatized witness.";
+                            
+                            const analysisDiv = document.createElement('div');
+                            analysisDiv.className = 'analysis';
+                            analysisDiv.textContent = analysisText;
+                            block.appendChild(analysisDiv);
+                        }
+                        
+                        p.appendChild(block);
+                    } else {
+                        // Non-highlighted sentences remain inline
+                        const span = document.createElement('span');
+                        span.className = 'sentence';
+                        span.textContent = trimmed + ' ';
+                        p.appendChild(span);
+                    }
+                });
+            });
+        }
+        
+        // SHOW ANALYSIS BUTTON: adds or REPLACES with a DIFFERENT analysis each click
+        function showAnalysis() {
+            const highlighted = document.querySelectorAll('.sentence.highlighted');
+            
+            highlighted.forEach(span => {
+                const text = span.textContent.trim();
+                
+                // Register this sentence as analyzed (persists across highlight clicks)
+                analyzedSentences.add(text);
+                
+                // Get a DIFFERENT analysis than the one currently shown
+                const newAnalysis = getNextAnalysis(text);
+                
+                // Check if already wrapped in a highlight-block
+                const parentBlock = span.parentElement;
+                if (parentBlock && parentBlock.classList.contains('highlight-block')) {
+                    const existingAnalysis = parentBlock.querySelector('.analysis');
+                    if (existingAnalysis) {
+                        // REPLACE the existing analysis with the new different one
+                        existingAnalysis.textContent = newAnalysis;
+                        return;
+                    }
+                    // Otherwise, just append the analysis to the existing block
+                    const analysisDiv = document.createElement('div');
+                    analysisDiv.className = 'analysis';
+                    analysisDiv.textContent = newAnalysis;
+                    parentBlock.appendChild(analysisDiv);
+                    return;
+                }
+                
+                // If not already in a block, wrap it
+                const block = document.createElement('div');
+                block.className = 'highlight-block';
+                
+                const analysisDiv = document.createElement('div');
+                analysisDiv.className = 'analysis';
+                analysisDiv.textContent = newAnalysis;
+                
+                span.parentNode.insertBefore(block, span);
+                block.appendChild(span);
+                block.appendChild(analysisDiv);
+            });
+        }
+    </script>
+</body>
+</html>
